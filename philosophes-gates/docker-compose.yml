@@ -1,0 +1,43 @@
+services:
+  platon:
+    build: .
+    container_name: platon
+    networks:
+      - philo-net
+    command: >
+      java -jar app.jar --id=platon --adresseVoisin=descartes
+
+  descartes:
+    build: .
+    container_name: descartes
+    networks:
+      - philo-net
+    command: >
+      java -jar app.jar --id=descartes --adresseVoisin=kant
+
+  kant:
+    build: .
+    container_name: kant
+    networks:
+      - philo-net
+    command: >
+      java -jar app.jar --id=kant --adresseVoisin=spinoza
+
+  spinoza:
+    build: .
+    container_name: spinoza
+    networks:
+      - philo-net
+    command: >
+      java -jar app.jar --id=spinoza --adresseVoisin=aristote
+
+  aristote:
+    build: .
+    container_name: aristote
+    networks:
+      - philo-net
+    command: >
+      java -jar app.jar --id=aristote --adresseVoisin=platon
+
+networks:
+  philo-net:
