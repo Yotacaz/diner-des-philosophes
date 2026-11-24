@@ -1,3 +1,6 @@
+x-kafka-env: &kafka-env
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:29092
+
 services:
   platon:
     build: ./philosopher-service
@@ -7,8 +10,9 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    command: >
-      java -jar app.jar --id=platon --adresseVoisin=descartes
+    environment: *kafka-env
+    command: java -jar app.jar --id=platon
+
 
   descartes:
     build: ./philosopher-service
@@ -18,8 +22,8 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    command: >
-      java -jar app.jar --id=descartes --adresseVoisin=kant
+    environment: *kafka-env
+    command: java -jar app.jar --id=descartes
 
   kant:
     build: ./philosopher-service
@@ -29,8 +33,8 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    command: >
-      java -jar app.jar --id=kant --adresseVoisin=spinoza
+    environment: *kafka-env
+    command: java -jar app.jar --id=kant 
 
   spinoza:
     build: ./philosopher-service
@@ -40,8 +44,8 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    command: >
-      java -jar app.jar --id=spinoza --adresseVoisin=aristote
+    environment: *kafka-env
+    command: java -jar app.jar --id=spinoza 
 
   aristote:
     build: ./philosopher-service
@@ -51,8 +55,8 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    command: >
-      java -jar app.jar --id=aristote --adresseVoisin=platon
+    environment: *kafka-env
+    command: java -jar app.jar --id=aristote 
 
   monitor:
     build: ./monitor-service
@@ -87,18 +91,20 @@ services:
       interval: 5s
       timeout: 10s
       retries: 10
+    networks:
+      - philo-net
 
-  kafka-ui:
-    #optionel
-    image: ghcr.io/kafbat/kafka-ui:latest
-    ports:
-      - "8081:8080"
-    depends_on:
-      broker:
-        condition: service_healthy
-    environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
+  # kafka-ui:
+  #   #optionel
+  #   image: ghcr.io/kafbat/kafka-ui:latest
+  #   ports:
+  #     - "8081:8080"
+  #   depends_on:
+  #     broker:
+  #       condition: service_healthy
+  #   environment:
+  #     KAFKA_CLUSTERS_0_NAME: local
+  #     KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
 
 networks:
   philo-net:

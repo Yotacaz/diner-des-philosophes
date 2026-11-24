@@ -14,7 +14,6 @@ import fr.jee.monitor_service.services.PhilosopherStatusService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 
-/** Cote moniteur : remplace l'ancien MainController (plus d'endpoint HTTP). */
 @Component
 public class PhilosopherStatusListener {
 
@@ -34,7 +33,7 @@ public class PhilosopherStatusListener {
         if (update == null) {
             return;
         }
-
+        log.info("Received an update");
         // check if update is valid
         Set<ConstraintViolation<PhilosopheStatusUpdateDto>> violations = validator.validate(update);
         if (!violations.isEmpty()) {
