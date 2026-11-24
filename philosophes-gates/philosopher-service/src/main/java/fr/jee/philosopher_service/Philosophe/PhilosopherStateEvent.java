@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 public record PhilosopherStateEvent(
+        //lombok
         String name,
         State state,
         Instant time
