@@ -58,7 +58,7 @@ public class Philosopher {
         return state; 
     }
 
-    public State getState(){
+    public synchronized State getState(){
         return state;
     }
 
