@@ -9,10 +9,15 @@ spring:
             value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
             properties:
                 '[spring.deserializer.value.delegate.class]': org.springframework.kafka.support.serializer.JacksonJsonDeserializer
-                '[spring.json.value.default.type]': fr.jee.monitor_service.model.PhilosopherSatusUpdateDTO
+                '[spring.json.value.default.type]': fr.jee.monitor_service.model.PhilosopheStatusUpdateDto
                 '[spring.json.use.type.headers]': false
                 '[spring.json.trusted.packages]': fr.jee.monitor_service
 
 kafka:
     topic:
         philosopher-status: philosopher-status
+
+logging:
+  level:
+    org.springframework.kafka: DEBUG
+    org.apache.kafka.clients.consumer: INFO

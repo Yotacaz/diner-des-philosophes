@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "monitor.dashboard.clear-screen",
+  "type": "java.lang.String",
+  "description": "Clear the terminal before a new update is printed"
+}]}

@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -19,9 +20,16 @@ public class Philosopher {
     private State state;
     private final PhilosopherStateProducer stateProducer;
 
+    @Autowired
     public Philosopher(PhilosopherProperties properties, PhilosopherStateProducer stateProducer) {
         this.name = properties.getId();
         this.state = State.THINKING;
+        this.stateProducer = stateProducer;
+    }
+
+    public Philosopher(String name, State state, PhilosopherStateProducer stateProducer) {
+        this.name = name;
+        this.state = state;
         this.stateProducer = stateProducer;
     }
 
@@ -45,7 +53,9 @@ public class Philosopher {
     public synchronized PhilosopherStateEvent sendStateEvent(PhilosopherStateProducer producer) {
         Objects.requireNonNull(producer, "Le producer ne peut pas être null");
         PhilosopherStateEvent nextEvent = nextEvent();
-        log.info(nextEvent.toString());
+        if (log.isInfoEnabled()) {
+            log.info(nextEvent.toString());
+        }
         producer.publish(nextEvent).whenComplete((result, ex) -> {
             if (ex != null) {
                 log.error("Erreur d'envoi Kafka pour {} ", this.name, ex);
@@ -63,7 +73,7 @@ public class Philosopher {
         return state;
     }
 
-    public synchronized State getState(){
+    public synchronized State getState() {
         return state;
     }
 

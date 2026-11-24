@@ -27,12 +27,12 @@ public class PhilosopherStatusUpdate {
     private UUID id;
 
     @Column(name = "philosopher_id", nullable = false)
-    private String philosopherId;
+    private String name;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private PhilosopherPossibleStatus status;
+    private PhilosopherPossibleStatus state;
 
     @Column(name = "change_time", nullable = false)
-    private Instant changeTime;
+    private Instant time;
 }

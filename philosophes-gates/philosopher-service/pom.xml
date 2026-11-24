@@ -7,7 +7,7 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.1.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
-	</parent>
+	</parent> 
 	<groupId>fr.jee</groupId>
 	<artifactId>philosopher-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>

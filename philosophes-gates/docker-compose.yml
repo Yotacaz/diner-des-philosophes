@@ -66,6 +66,7 @@ services:
         condition: service_healthy
     networks:
       - philo-net
+    environment: *kafka-env
 
   broker:
     image: apache/kafka:3.9.0
@@ -94,17 +95,19 @@ services:
     networks:
       - philo-net
 
-  # kafka-ui:
-  #   #optionel
-  #   image: ghcr.io/kafbat/kafka-ui:latest
-  #   ports:
-  #     - "8081:8080"
-  #   depends_on:
-  #     broker:
-  #       condition: service_healthy
-  #   environment:
-  #     KAFKA_CLUSTERS_0_NAME: local
-  #     KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
+  kafka-ui:
+    #optionel
+    image: ghcr.io/kafbat/kafka-ui:latest
+    ports:
+      - "8081:8080"
+    depends_on:
+      broker:
+        condition: service_healthy
+    networks:
+      - philo-net
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
 
 networks:
   philo-net:

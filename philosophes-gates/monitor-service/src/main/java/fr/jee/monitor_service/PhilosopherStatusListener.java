@@ -28,7 +28,7 @@ public class PhilosopherStatusListener {
         this.validator = validator;
     }
 
-    @KafkaListener(topics = "#{@kafkaProperties.philosopherStatus}")
+    @KafkaListener(topics = "${kafka.topic.philosopher-status}")
     public void onStatusUpdate(PhilosopheStatusUpdateDto update) {
         if (update == null) {
             return;
