@@ -3,7 +3,6 @@ package fr.jee.philosopher_service;
 import fr.jee.philosopher_service.Philosophe.Philosopher;
 import fr.jee.philosopher_service.Philosophe.PhilosopherStateEvent;
 import fr.jee.philosopher_service.Philosophe.State;
-import fr.jee.philosopher_service.PhilosopherStateProducer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;

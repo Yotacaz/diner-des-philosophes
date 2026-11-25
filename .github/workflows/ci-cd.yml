@@ -1,0 +1,77 @@
+name: CI/CD - Philosopher-service & Monitor-service
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Test & JaCoCo (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ "philosopher-service", "monitor-service" ]
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: "${{ matrix.service }}/pom.xml"
+
+      - name: Compiler, lancer les tests et générer JaCoCo
+        run: mvn -B -f "${{ matrix.service }}/pom.xml" verify
+
+      - name: Publier le rapport JaCoCo (${{ matrix.service }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "jacoco-report-${{ matrix.service }}"
+          path: "${{ matrix.service }}/target/site/jacoco/"
+
+  deploy:
+    name: Déployer (${{ matrix.service }})
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ "philosopher-service", "monitor-service" ]
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: "${{ matrix.service }}/pom.xml"
+
+      - name: Empaqueter le JAR (${{ matrix.service }})
+        run: mvn -B -f "${{ matrix.service }}/pom.xml" package -DskipTests
+
+      - name: Déployer ${{ matrix.service }}
+        env:
+          SERVICE_NAME: ${{ matrix.service }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          echo "Déploiement de $SERVICE_NAME vers $DEPLOY_HOST..."
+          # Utilise $SERVICE_NAME (philosopher-service ou monitor-service) pour cibler le bon JAR / conteneur / service
