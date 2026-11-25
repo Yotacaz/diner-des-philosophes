@@ -9,13 +9,13 @@ import java.util.UUID;
 import java.time.Instant;
 
 public interface StatusUpdateRepo extends JpaRepository<PhilosopherStatusUpdate, UUID> {
-    List<PhilosopherStatusUpdate> findByPhilosopherIdOrderByChangeTimeDesc(String philosopherId, Instant changeTime);
+    List<PhilosopherStatusUpdate> findByNameOrderByTimeDesc(String name, Instant time);
 
     @Query("""
                 select s from PhilosopherStatusUpdate s
-                where s.changeTime = (
-                    select max(s2.changeTime) from PhilosopherStatusUpdate s2
-                    where s2.philosopherId = s.philosopherId
+                where s.time = (
+                    select max(s2.time) from PhilosopherStatusUpdate s2
+                    where s2.name = s.name
                 )
             """)
     List<PhilosopherStatusUpdate> findLatestStatusOfEachPhilosopher();

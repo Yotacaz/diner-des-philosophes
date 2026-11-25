@@ -31,15 +31,15 @@ public class ConsoleDashboard {
     public synchronized void render(List<PhilosopherStatusUpdate> latestStatuses) {
         Map<String, PhilosopherStatusUpdate> byPhilosopher = new TreeMap<>();
         for (PhilosopherStatusUpdate update : latestStatuses) {
-            byPhilosopher.merge(update.getPhilosopherId(), update,
-                    (a, b) -> b.getChangeTime().isAfter(a.getChangeTime()) ? b : a);
+            byPhilosopher.merge(update.getName(), update,
+                    (a, b) -> b.getTime().isAfter(a.getTime()) ? b : a);
         }
 
         Map<PhilosopherPossibleStatus, Integer> counts = new EnumMap<>(PhilosopherPossibleStatus.class);
         for (PhilosopherPossibleStatus status : PhilosopherPossibleStatus.values()) {
             counts.put(status, 0);
         }
-        byPhilosopher.values().forEach(u -> counts.merge(u.getStatus(), 1, (a, b) -> a == null ? b : a + b));
+        byPhilosopher.values().forEach(u -> counts.merge(u.getState(), 1, (a, b) -> a == null ? b : a + b));
 
         String nl = System.lineSeparator();
         StringBuilder out = new StringBuilder();
@@ -53,7 +53,7 @@ public class ConsoleDashboard {
         out.append(SEPARATOR).append(nl);
         for (PhilosopherStatusUpdate u : byPhilosopher.values()) {
             out.append(String.format(ROW_FORMAT,
-                    u.getPhilosopherId(), u.getStatus(), TIME_FORMAT.format(u.getChangeTime())));
+                    u.getName(), u.getState(), TIME_FORMAT.format(u.getTime())));
         }
         out.append(SEPARATOR).append(nl);
         out.append("  ")
