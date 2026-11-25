@@ -1,16 +1,29 @@
 package fr.jee.philosopher_service.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import lombok.Getter;
-import lombok.Setter;
 
 @Component
 @Getter
-@Setter
-@ConfigurationProperties
 public class PhilosopherProperties {
-    private String id;
+    @Value("${PHILOSOPHERS}")
+    List<String> names;
+    @Value("${PHILOSOPHER_INDEX}")
+    int index;
 
+    public String getThisPhilosopherName() {
+        return names.get(index);
+    }
+
+    public int getTotalNumberOfPhilosophers() {
+        return names.size();
+    }
+
+    public int getIndexOfNeighourOnTheRight() {
+        return index + 1 % getTotalNumberOfPhilosophers();
+    }
 }

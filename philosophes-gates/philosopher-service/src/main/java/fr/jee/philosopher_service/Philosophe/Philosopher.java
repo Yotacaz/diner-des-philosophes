@@ -22,7 +22,7 @@ public class Philosopher {
 
     @Autowired
     public Philosopher(PhilosopherProperties properties, PhilosopherStateProducer stateProducer) {
-        this.name = properties.getId();
+        this.name = properties.getThisPhilosopherName();
         this.state = State.THINKING;
         this.stateProducer = stateProducer;
     }

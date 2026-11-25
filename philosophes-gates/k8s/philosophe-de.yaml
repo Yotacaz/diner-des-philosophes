@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: philosopher
+spec:
+  serviceName: philosopher
+  replicas: 5
+  selector:
+    matchLabels: { app: philosopher }
+  template:
+    metadata:
+      labels: { app: philosopher }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: philosopher
+          image: philosopher-service:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["java", "-jar", "app.jar"]
+          # args: ["--id=$(POD_NAME)"]
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: broker:29092
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75.0"
+            - name: PHILOSOPHER_INDEX
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['apps.kubernetes.io/pod-index']
+            - name: PHILOSOPHERS
+              value: Platon, Descartes, Kant, Spinoza, Aristote
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 512Mi
