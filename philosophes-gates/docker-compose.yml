@@ -1,62 +1,56 @@
 x-kafka-env: &kafka-env
   SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:29092
 
+x-philosophers-env: &philosophers-env
+  <<: *kafka-env
+  PHILOSOPHERS: platon,descartes,kant,spinoza,aristote #order defines index of philosopher
+
+# base shared by philosophers
+x-philosopher: &philosopher
+  build: ./philosopher-service
+  image: philosopher-service:1.0
+  command: ["java", "-jar", "app.jar"]
+  depends_on:
+    broker:
+      condition: service_healthy
+  networks:
+    - philo-net
+
 services:
   platon:
-    build: ./philosopher-service
+    <<: *philosopher
     container_name: platon
-    depends_on:
-      broker:
-        condition: service_healthy
-    networks:
-      - philo-net
-    environment: *kafka-env
-    command: java -jar app.jar --id=platon
-
+    environment:
+      <<: *philosophers-env
+      PHILOSOPHER_INDEX: "0"
 
   descartes:
-    build: ./philosopher-service
+    <<: *philosopher
     container_name: descartes
-    depends_on:
-      broker:
-        condition: service_healthy
-    networks:
-      - philo-net
-    environment: *kafka-env
-    command: java -jar app.jar --id=descartes
+    environment:
+      <<: *philosophers-env
+      PHILOSOPHER_INDEX: "1"
 
   kant:
-    build: ./philosopher-service
+    <<: *philosopher
     container_name: kant
-    depends_on:
-      broker:
-        condition: service_healthy
-    networks:
-      - philo-net
-    environment: *kafka-env
-    command: java -jar app.jar --id=kant 
+    environment:
+      <<: *philosophers-env
+      PHILOSOPHER_INDEX: "2"
 
   spinoza:
-    build: ./philosopher-service
+    <<: *philosopher
     container_name: spinoza
-    depends_on:
-      broker:
-        condition: service_healthy
-    networks:
-      - philo-net
-    environment: *kafka-env
-    command: java -jar app.jar --id=spinoza 
+    environment:
+      <<: *philosophers-env
+      PHILOSOPHER_INDEX: "3"
 
   aristote:
-    build: ./philosopher-service
+    <<: *philosopher
     container_name: aristote
-    depends_on:
-      broker:
-        condition: service_healthy
-    networks:
-      - philo-net
-    environment: *kafka-env
-    command: java -jar app.jar --id=aristote 
+    environment:
+      <<: *philosophers-env
+      PHILOSOPHER_INDEX: "4"
 
   monitor:
     build: ./monitor-service
@@ -77,7 +71,7 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:29092,PLAINTEXT_HOST://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9092 # localhost here is for testing only, access via broker
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -86,7 +80,6 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      # KAFKA_NUM_PARTITIONS: 3 : declaré dans le code
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1" ]
       interval: 5s
@@ -96,7 +89,6 @@ services:
       - philo-net
 
   kafka-ui:
-    #optionel
     image: ghcr.io/kafbat/kafka-ui:latest
     ports:
       - "8081:8080"
