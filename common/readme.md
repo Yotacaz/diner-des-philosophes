@@ -1,0 +1,2 @@
+
+Ici, on met tout le code qui est commun entre les différentes versions, évite la dupplication. On peut aussi y mettre du code comme des interfaces qui définissent comment l'appli fonctionne qui seront implémentés par chaque versions. Cela permet une uniformisation et des tests simplifiés en utilisant l'interface.

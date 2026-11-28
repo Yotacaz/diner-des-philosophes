@@ -1,3 +1,5 @@
+name: philosophes-gates #project name, to avoid collision on differents versions
+
 x-kafka-env: &kafka-env
   SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:29092
 
@@ -5,11 +7,18 @@ x-philosophers-env: &philosophers-env
   <<: *kafka-env
   PHILOSOPHERS: platon,descartes,kant,spinoza,aristote #order defines index of philosopher
 
+x-build-context: &build-context
+  context: ..
+  dockerfile: infra/Dockerfile
+
 # base shared by philosophers
 x-philosopher: &philosopher
-  build: ./philosopher-service
+  build:
+    <<: *build-context
+    args:
+      MODULE: philosophes-gates/philosopher-service
+
   image: philosopher-service:1.0
-  command: ["java", "-jar", "app.jar"]
   depends_on:
     broker:
       condition: service_healthy
@@ -19,42 +28,44 @@ x-philosopher: &philosopher
 services:
   platon:
     <<: *philosopher
-    container_name: platon
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "0"
 
   descartes:
     <<: *philosopher
-    container_name: descartes
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "1"
 
   kant:
     <<: *philosopher
-    container_name: kant
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "2"
 
   spinoza:
     <<: *philosopher
-    container_name: spinoza
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "3"
 
   aristote:
     <<: *philosopher
-    container_name: aristote
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "4"
 
   monitor:
-    build: ./monitor-service
+    build:
+      <<: *build-context
+      args:
+        - MODULE=monitor-service
+    image: monitor-service:1.0
     container_name: monitor
+    # ports: ["8080:8080"] # optional
+    volumes:
+      - monitor-data:/app/data
     depends_on:
       broker:
         condition: service_healthy
@@ -89,6 +100,7 @@ services:
       - philo-net
 
   kafka-ui:
+    #optional
     image: ghcr.io/kafbat/kafka-ui:latest
     ports:
       - "8081:8080"
@@ -100,6 +112,8 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
-
 networks:
   philo-net:
+
+volumes:
+  monitor-data:

@@ -1,0 +1,18 @@
+# CI / IDE
+.git
+.github
+.idea
+.vscode
+**/*.iml
+
+# build outpout and execution data
+**/target
+**/*.mv.db
+**/*.log
+
+# other (not usefull for build jars)
+**/*.md
+projet.pdf
+**/k8s
+**/docker-compose*.yml
+**/Makefile
