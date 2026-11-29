@@ -12,8 +12,8 @@
 		<relativePath>../../pom.xml</relativePath>
 	</parent>
 
-	<artifactId>philosopher-service</artifactId>
-	<name>philosopher-service</name>
+	<artifactId>philosopher-service-v1</artifactId>
+	<name>philosopher-service-v1</name>
 	<description />
 	<url />
 	<properties>

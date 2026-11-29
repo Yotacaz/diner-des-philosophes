@@ -16,7 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ "philosopher-service", "monitor-service" ]
+        include:
+          - service: "philosopher-service-v1"
+            module: "philosophes-gates/philosopher-service"
+          - service: "monitor-service"
+            module: "monitor-service"
 
     steps:
       - name: Checkout du dépôt
@@ -28,17 +32,19 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: "${{ matrix.service }}/pom.xml"
+          cache-dependency-path: |
+            pom.xml
+            ${{ matrix.module }}/pom.xml
 
       - name: Compiler, lancer les tests et générer JaCoCo
-        run: mvn -B -f "${{ matrix.service }}/pom.xml" verify
+        run: mvn -B -f "${{ matrix.module }}/pom.xml" verify
 
       - name: Publier le rapport JaCoCo (${{ matrix.service }})
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: "jacoco-report-${{ matrix.service }}"
-          path: "${{ matrix.service }}/target/site/jacoco/"
+          path: "${{ matrix.module }}/target/site/jacoco/"
 
   deploy:
     name: Déployer (${{ matrix.service }})
@@ -49,7 +55,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ "philosopher-service", "monitor-service" ]
+        include:
+          - service: "philosopher-service-v1"
+            module: "philosophes-gates/philosopher-service"
+          - service: "monitor-service"
+            module: "monitor-service"
 
     steps:
       - name: Checkout du dépôt
@@ -61,10 +71,12 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: "${{ matrix.service }}/pom.xml"
+          cache-dependency-path: |
+            pom.xml
+            ${{ matrix.module }}/pom.xml
 
       - name: Empaqueter le JAR (${{ matrix.service }})
-        run: mvn -B -f "${{ matrix.service }}/pom.xml" package -DskipTests
+        run: mvn -B -f "${{ matrix.module }}/pom.xml" package -DskipTests
 
       - name: Déployer ${{ matrix.service }}
         env:
@@ -74,4 +86,4 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           echo "Déploiement de $SERVICE_NAME vers $DEPLOY_HOST..."
-          # Utilise $SERVICE_NAME (philosopher-service ou monitor-service) pour cibler le bon JAR / conteneur / service
+          # Utilise $SERVICE_NAME (philosopher-service-v1 ou monitor-service) pour cibler le bon JAR / conteneur / service
