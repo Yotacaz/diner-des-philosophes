@@ -62,7 +62,6 @@ services:
       args:
         - MODULE=monitor-service
     image: monitor-service:1.0
-    container_name: monitor
     # ports: ["8080:8080"] # optional
     volumes:
       - monitor-data:/app/data
@@ -75,7 +74,6 @@ services:
 
   broker:
     image: apache/kafka:3.9.0
-    container_name: broker
     ports:
       - "9092:9092"
     environment:

@@ -11,7 +11,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>supervisor-service</artifactId>
+    <artifactId>supervisor-service-v2</artifactId>
     <name>supervisor-service</name>
 
     <dependencies>

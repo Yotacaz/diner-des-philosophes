@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supervisor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supervisor
+  template:
+    metadata:
+      labels:
+        app: supervisor
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: supervisor
+          image: supervisor-service:2.0
+          imagePullPolicy: IfNotPresent
+          command: ["java", "-jar", "app.jar"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SUPERVISOR_FORK_COUNT
+              value: "5"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75.0"
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 12
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: supervisor
+spec:
+  selector:
+    app: supervisor
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
