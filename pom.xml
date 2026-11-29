@@ -17,6 +17,8 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>common</module>
+        <module>common-test-support</module>
         <module>monitor-service</module>
         <module>philosophes-gates/philosopher-service</module>
         <module>superviseur-naif/supervisor-service</module>
