@@ -22,6 +22,7 @@
         <module>monitor-service</module>
         <module>philosophes-gates/philosopher-service</module>
         <module>superviseur-naif/supervisor-service</module>
+        <module>superviseur-attentif/supervisor-service</module>
     </modules>
 
     <properties>

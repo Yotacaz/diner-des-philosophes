@@ -1,0 +1,15 @@
+name: superviseur-attentif
+
+services:
+  supervisor:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      args:
+        MODULE: superviseur-attentif/supervisor-service
+    image: supervisor-service-attentif:1.0
+    ports:
+      - "8082:8080"
+    environment:
+      SUPERVISOR_FORK_COUNT: "5"
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"

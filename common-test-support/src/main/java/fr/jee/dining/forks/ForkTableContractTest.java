@@ -38,6 +38,16 @@ public abstract class ForkTableContractTest {
     }
 
     @Test
+    void successfulTwoForkAcquisitionReservesBothForks() {
+        ForkTable table = createForkTable();
+
+        assertTrue(table.takeBoth(10, 0, 1));
+
+        assertFalse(table.isAvailable(0));
+        assertFalse(table.isAvailable(1));
+    }
+
+    @Test
     void anotherPhilosopherCannotReleaseTheFork() {
         ForkTable table = createForkTable();
         assertTrue(table.take(0, 10));
