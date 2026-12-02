@@ -45,7 +45,6 @@ public class PhilosopherLoopService {
             }
 
             if (!acquireStepByStep(rightFork)) {
-                releaseFork(leftFork);
                 return;
             }
 
