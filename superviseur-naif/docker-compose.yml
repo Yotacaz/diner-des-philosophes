@@ -1,4 +1,4 @@
-name: superviseur-naif
+name: superviseur-naif #project name, to avoid collision on differents versions
 
 x-kafka-env: &kafka-env
   SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:29092
@@ -6,13 +6,13 @@ x-kafka-env: &kafka-env
 x-philosophers-env: &philosophers-env
   <<: *kafka-env
   PHILOSOPHERS: platon,descartes,kant,spinoza,aristote
-  SUPERVISOR: supervisor
   SUPERVISOR_URL: http://supervisor:8080
 
 x-build-context: &build-context
   context: ..
   dockerfile: infra/Dockerfile
 
+# base shared by philosophers
 x-philosopher: &philosopher
   build:
     <<: *build-context
@@ -41,35 +41,30 @@ services:
 
   platon:
     <<: *philosopher
-    container_name: platon
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "0"
 
   descartes:
     <<: *philosopher
-    container_name: descartes
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "1"
 
   kant:
     <<: *philosopher
-    container_name: kant
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "2"
 
   spinoza:
     <<: *philosopher
-    container_name: spinoza
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "3"
 
   aristote:
     <<: *philosopher
-    container_name: aristote
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "4"
