@@ -1,10 +1,26 @@
 name: superviseur-attentif
 
+x-build-context: &build-context
+  context: ..
+  dockerfile: infra/Dockerfile
+
+x-philosopher: &philosopher
+  build:
+    <<: *build-context
+    args:
+      MODULE: superviseur-attentif/philosopher-service
+  image: philosopher-service-attentif:1.0
+  depends_on:
+    supervisor:
+      condition: service_started
+  environment: &philosopher-environment
+    SUPERVISOR_URL: http://supervisor:8080
+    JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
+
 services:
   supervisor:
     build:
-      context: ..
-      dockerfile: infra/Dockerfile
+      <<: *build-context
       args:
         MODULE: superviseur-attentif/supervisor-service
     image: supervisor-service-attentif:1.0
@@ -13,3 +29,33 @@ services:
     environment:
       SUPERVISOR_FORK_COUNT: "5"
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
+
+  platon:
+    <<: *philosopher
+    environment:
+      <<: *philosopher-environment
+      PHILOSOPHER_ID: "0"
+
+  descartes:
+    <<: *philosopher
+    environment:
+      <<: *philosopher-environment
+      PHILOSOPHER_ID: "1"
+
+  kant:
+    <<: *philosopher
+    environment:
+      <<: *philosopher-environment
+      PHILOSOPHER_ID: "2"
+
+  spinoza:
+    <<: *philosopher
+    environment:
+      <<: *philosopher-environment
+      PHILOSOPHER_ID: "3"
+
+  aristote:
+    <<: *philosopher
+    environment:
+      <<: *philosopher-environment
+      PHILOSOPHER_ID: "4"

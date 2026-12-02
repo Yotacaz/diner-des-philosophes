@@ -95,6 +95,7 @@ class ResilientSupervisorClientTakeBothTest {
                 .thenThrow(new ResourceAccessException("Supervisor down"));
 
         assertThrows(ResourceAccessException.class, () -> client.takeBoth(request));
+        assertThrows(ResourceAccessException.class, () -> client.takeBoth(request));
         assertThrows(CallNotPermittedException.class, () -> client.takeBoth(request));
         assertEquals(CircuitBreaker.State.OPEN,
                 circuitBreakerRegistry.circuitBreaker("supervisorClient").getState());

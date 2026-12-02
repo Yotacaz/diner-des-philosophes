@@ -33,6 +33,7 @@ services:
       <<: *build-context
       args:
         MODULE: superviseur-naif/supervisor-service
+        JAR_PATTERN: "*-exec.jar"
     image: supervisor-service:2.0
     ports:
       - "8080:8080"

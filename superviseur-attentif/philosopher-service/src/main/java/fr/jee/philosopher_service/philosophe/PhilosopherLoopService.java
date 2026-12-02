@@ -1,9 +1,10 @@
-package fr.jee.philosopher_service.service;
+package fr.jee.philosopher_service.philosophe;
 
 import fr.jee.philosopher_service.client.SupervisorClient;
 import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -21,15 +22,22 @@ public class PhilosopherLoopService {
     private final int leftFork;
     private final int rightFork;
 
+    @Autowired
     public PhilosopherLoopService(
             SupervisorClient supervisorClient,
             @Value("${philosopher.id:0}") int philosopherId,
-            @Value("${philosopher.left-fork:0}") int leftFork,
-            @Value("${philosopher.right-fork:1}") int rightFork) {
+            @Value("${philosopher.left-fork:-1}") int leftFork,
+            @Value("${philosopher.right-fork:-1}") int rightFork,
+            @Value("${supervisor.fork-count:5}") int forkCount) {
         this.supervisorClient = supervisorClient;
         this.philosopherId = philosopherId;
-        this.leftFork = leftFork;
-        this.rightFork = rightFork;
+        this.leftFork = leftFork >= 0 ? leftFork : Math.floorMod(philosopherId, forkCount);
+        this.rightFork = rightFork >= 0 ? rightFork : Math.floorMod(philosopherId + 1, forkCount);
+    }
+
+    public PhilosopherLoopService(
+            SupervisorClient supervisorClient, int philosopherId, int leftFork, int rightFork) {
+        this(supervisorClient, philosopherId, leftFork, rightFork, 5);
     }
 
     @Scheduled(fixedDelayString = "${philosopher.cycle-delay-ms:1000}")

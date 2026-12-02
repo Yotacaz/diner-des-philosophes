@@ -21,6 +21,7 @@
         <module>common-test-support</module>
         <module>monitor-service</module>
         <module>philosophes-gates/philosopher-service</module>
+        <module>superviseur-attentif/philosopher-service</module>
         <module>superviseur-naif/philosopher-service</module>
         <module>superviseur-naif/supervisor-service</module>
         <module>superviseur-attentif/supervisor-service</module>

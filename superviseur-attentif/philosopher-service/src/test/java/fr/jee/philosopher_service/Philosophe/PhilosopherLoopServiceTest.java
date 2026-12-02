@@ -2,6 +2,8 @@ package fr.jee.philosopher_service.Philosophe;
 
 import fr.jee.philosopher_service.client.SupervisorClient;
 import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
+import fr.jee.philosopher_service.philosophe.PhilosopherLoopService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -65,6 +67,18 @@ class PhilosopherLoopServiceTest {
 
         verify(supervisorClient, times(1)).takeBoth(expectedRequest);
         verify(supervisorClient, never()).release(anyInt(), anyInt());
+    }
+
+    @Test
+    void shouldAssignAdjacentForksFromPhilosopherIdByDefault() {
+        PhilosopherLoopService defaultAssignment =
+                new PhilosopherLoopService(supervisorClient, 4, -1, -1, 5);
+        when(supervisorClient.takeBoth(new TakeBothForksRequest(4, 4, 0)))
+                .thenThrow(HttpClientErrorException.Conflict.class);
+
+        assertDoesNotThrow(defaultAssignment::runCycle);
+
+        verify(supervisorClient).takeBoth(new TakeBothForksRequest(4, 4, 0));
     }
 
     @Test

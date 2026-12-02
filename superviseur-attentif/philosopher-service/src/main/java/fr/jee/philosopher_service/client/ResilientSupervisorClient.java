@@ -1,10 +1,7 @@
 package fr.jee.philosopher_service.client;
 
-import fr.jee.philosopher_service.client.SupervisorClient.ForkAvailabilityResponse;
-import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
-import io.github.resilience4j.decorators.Decorators;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -55,8 +52,6 @@ public class ResilientSupervisorClient implements SupervisorClient {
                 throw ex;
             }
         });
-        return Decorators.ofSupplier(withRetry)
-                .withCircuitBreaker(circuitBreaker)
-                .decorate();
+        return CircuitBreaker.decorateSupplier(circuitBreaker, withRetry);
     }
 }

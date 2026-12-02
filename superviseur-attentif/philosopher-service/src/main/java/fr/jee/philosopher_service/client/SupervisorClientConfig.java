@@ -1,6 +1,5 @@
 package fr.jee.philosopher_service.client;
 
-import fr.jee.philosopher_service.client.SupervisorClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
