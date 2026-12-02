@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
-class PhilosopherLifecycleTest {
+class PhilosopherLifeCycleTest {
 
     @Mock
     private PhilosopherStateProducer producer;
