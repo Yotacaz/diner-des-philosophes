@@ -1,7 +1,7 @@
 package fr.jee.philosopher_service.client;
 
 import fr.jee.philosopher_service.client.SupervisorClient.ForkAvailabilityResponse;
-import fr.jee.philosopher_service.client.SupervisorClient.TakeForkRequest;
+import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.decorators.Decorators;
@@ -38,8 +38,8 @@ public class ResilientSupervisorClient implements SupervisorClient {
     }
 
     @Override
-    public ResponseEntity<Void> take(int forkId, TakeForkRequest request) {
-        return decorate(() -> delegate.take(forkId, request)).get();
+    public ResponseEntity<Void> takeBoth(TakeBothForksRequest request) {
+        return decorate(() -> delegate.takeBoth(request)).get();
     }
 
     @Override
@@ -52,7 +52,6 @@ public class ResilientSupervisorClient implements SupervisorClient {
             try {
                 return supplier.get();
             } catch (HttpClientErrorException.Conflict ex) {
-                // Fork unavailable: do not retry or trip the circuit breaker
                 throw ex;
             }
         });

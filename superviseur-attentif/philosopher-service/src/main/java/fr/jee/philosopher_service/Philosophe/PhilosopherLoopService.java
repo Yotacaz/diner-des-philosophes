@@ -1,15 +1,13 @@
-package fr.jee.philosopher_service.Philosophe;
+package fr.jee.philosopher_service.service;
 
+import fr.jee.philosopher_service.client.SupervisorClient;
+import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientResponseException;
-
-import fr.jee.philosopher_service.client.SupervisorClient;
-import fr.jee.philosopher_service.client.SupervisorClient.ForkAvailabilityResponse;
-import fr.jee.philosopher_service.client.SupervisorClient.TakeForkRequest;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -40,43 +38,37 @@ public class PhilosopherLoopService {
             think();
             log.info("[P{}] HUNGRY", philosopherId);
 
-            if (!acquireStepByStep(leftFork)) {
+            if (!acquireBothForks()) {
                 return;
             }
 
-            if (!acquireStepByStep(rightFork)) {
-                releaseFork(leftFork);
-                return;
+            try {
+                eat();
+            } finally {
+                releaseBothForks();
             }
 
-            eat();
-            releaseFork(leftFork);
-            releaseFork(rightFork);
             log.info("[P{}] DONE", philosopherId);
         } catch (Exception e) {
             log.warn("[P{}] Supervisor HTTP error: {}", philosopherId, e.getMessage());
         }
     }
 
-    private boolean acquireStepByStep(int forkId) {
-        ForkAvailabilityResponse availability = supervisorClient.getAvailability(forkId);
-        if (availability == null || !availability.available()) {
-            return false;
-        }
-
+    private boolean acquireBothForks() {
         try {
-            supervisorClient.take(forkId, new TakeForkRequest(philosopherId));
-            log.info("[P{}] Acquired fork {}", philosopherId, forkId);
+            supervisorClient.takeBoth(new TakeBothForksRequest(philosopherId, leftFork, rightFork));
+            log.info("[P{}] Acquired forks {} and {}", philosopherId, leftFork, rightFork);
             return true;
-        } catch (RestClientResponseException ex) {
-            log.debug("[P{}] Failed to acquire fork {} ({})", philosopherId, forkId, ex.getStatusCode());
+        } catch (HttpClientErrorException.Conflict ex) {
+            log.debug("[P{}] Forks {} or {} unavailable (409 Conflict)", philosopherId, leftFork, rightFork);
             return false;
         }
     }
 
-    private void releaseFork(int forkId) {
-        supervisorClient.release(forkId, philosopherId);
-        log.info("[P{}] Released fork {}", philosopherId, forkId);
+    private void releaseBothForks() {
+        supervisorClient.release(leftFork, philosopherId);
+        supervisorClient.release(rightFork, philosopherId);
+        log.info("[P{}] Released forks {} and {}", philosopherId, leftFork, rightFork);
     }
 
     private void think() throws InterruptedException {
