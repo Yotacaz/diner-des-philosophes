@@ -1,28 +1,29 @@
-name: philosophes-gates #project name, to avoid collision on differents versions
+name: superviseur-naif
 
 x-kafka-env: &kafka-env
   SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:29092
 
 x-philosophers-env: &philosophers-env
   <<: *kafka-env
-  PHILOSOPHERS: platon,descartes,kant,spinoza,aristote #order defines index of philosopher
+  PHILOSOPHERS: platon,descartes,kant,spinoza,aristote
   SUPERVISOR: supervisor
+  SUPERVISOR_URL: http://supervisor:8080
 
 x-build-context: &build-context
   context: ..
   dockerfile: infra/Dockerfile
 
-# base shared by philosophers
 x-philosopher: &philosopher
   build:
     <<: *build-context
     args:
-      MODULE: philosophes-gates/philosopher-service
-
+      MODULE: superviseur-naif/philosopher-service
   image: philosopher-service:2.0
   depends_on:
     broker:
       condition: service_healthy
+    supervisor:
+      condition: service_started
   networks:
     - philo-net
 
@@ -31,34 +32,44 @@ services:
     build:
       <<: *build-context
       args:
-        - MODULE=superviseur-naif/supervisor-service
+        MODULE: superviseur-naif/supervisor-service
     image: supervisor-service:2.0
+    ports:
+      - "8080:8080"
+    networks:
+      - philo-net
+
   platon:
     <<: *philosopher
+    container_name: platon
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "0"
 
   descartes:
     <<: *philosopher
+    container_name: descartes
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "1"
 
   kant:
     <<: *philosopher
+    container_name: kant
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "2"
 
   spinoza:
     <<: *philosopher
+    container_name: spinoza
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "3"
 
   aristote:
     <<: *philosopher
+    container_name: aristote
     environment:
       <<: *philosophers-env
       PHILOSOPHER_INDEX: "4"
@@ -67,9 +78,8 @@ services:
     build:
       <<: *build-context
       args:
-        - MODULE=monitor-service
+        MODULE: monitor-service
     image: monitor-service:2.0
-    # ports: ["8080:8080"] # optional
     volumes:
       - monitor-data:/app/data
     depends_on:
@@ -77,7 +87,8 @@ services:
         condition: service_healthy
     networks:
       - philo-net
-    environment: *kafka-env
+    environment:
+      <<: *kafka-env
 
   broker:
     image: apache/kafka:3.9.0
@@ -97,7 +108,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     healthcheck:
-      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1" ]
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
       interval: 5s
       timeout: 10s
       retries: 10
@@ -105,7 +116,6 @@ services:
       - philo-net
 
   kafka-ui:
-    #optional
     image: ghcr.io/kafbat/kafka-ui:latest
     ports:
       - "8081:8080"
@@ -117,8 +127,10 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
+
 networks:
   philo-net:
+    driver: bridge
 
 volumes:
   monitor-data:
