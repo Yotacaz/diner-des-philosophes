@@ -43,4 +43,8 @@ public class PhilosopherStatusService {
         latestByPhilosopher.merge(update.getName(), update,
                 (current, candidate) -> candidate.getTime().isBefore(current.getTime()) ? current : candidate);
     }
+
+    public PhilosopherStatusUpdate getLatestByName(String name) {
+    return latestByPhilosopher.get(name);
+    }
 }
