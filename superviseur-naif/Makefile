@@ -5,7 +5,7 @@ DOCKERFILE := infra/Dockerfile
 IMAGE := supervisor-service:2.0
 
 deploy:
-	minikube image build --file "$(DOCKERFILE)" --build-opt=opt=build-arg:MODULE=superviseur-naif/supervisor-service --tag $(IMAGE) "$(PROJECT_ROOT)"
+	minikube image build --file "$(DOCKERFILE)" --build-opt=opt=build-arg:MODULE=superviseur-naif/supervisor-service --build-opt=opt=build-arg:JAR_PATTERN=*-exec.jar --tag $(IMAGE) "$(PROJECT_ROOT)"
 	kubectl apply -f k8s/
 # 	kubectl apply -f "$(PROJECT_ROOT)/infra/k8s"
 	kubectl rollout restart deployment/supervisor
