@@ -16,8 +16,12 @@ x-philosopher: &philosopher
   depends_on:
     supervisor:
       condition: service_started
+    broker:
+      condition: service_healthy
   environment: &philosopher-environment
+    <<: *kafka-env
     SUPERVISOR_URL: http://supervisor:8080
+    PHILOSOPHERS: "platon,descartes,kant,spinoza,aristote"
     JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
 
 services:
@@ -38,30 +42,37 @@ services:
     environment:
       <<: *philosopher-environment
       PHILOSOPHER_ID: "0"
+      PHILOSOPHER_INDEX: "0"
 
   descartes:
     <<: *philosopher
     environment:
       <<: *philosopher-environment
       PHILOSOPHER_ID: "1"
+      PHILOSOPHER_INDEX: "1"
 
   kant:
     <<: *philosopher
     environment:
       <<: *philosopher-environment
       PHILOSOPHER_ID: "2"
+      PHILOSOPHER_INDEX: "2"
+
 
   spinoza:
     <<: *philosopher
     environment:
       <<: *philosopher-environment
       PHILOSOPHER_ID: "3"
+      PHILOSOPHER_INDEX: "3"
 
   aristote:
     <<: *philosopher
     environment:
       <<: *philosopher-environment
       PHILOSOPHER_ID: "4"
+      PHILOSOPHER_INDEX: "4"
+
   monitor:
     build:
       <<: *build-context

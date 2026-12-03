@@ -7,6 +7,7 @@ x-philosophers-env: &philosophers-env
   <<: *kafka-env
   PHILOSOPHERS: platon,descartes,kant,spinoza,aristote
   SUPERVISOR_URL: http://supervisor:8080
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
 
 x-build-context: &build-context
   context: ..
@@ -18,14 +19,19 @@ x-philosopher: &philosopher
     <<: *build-context
     args:
       MODULE: superviseur-naif/philosopher-service
-  image: philosopher-service:2.0
+  image: philosopher-service-naif:1.0
   depends_on:
-    broker:
-      condition: service_healthy
     supervisor:
       condition: service_started
+    broker:
+      condition: service_healthy
   networks:
     - philo-net
+  environment: &philosopher-environment
+    <<: *kafka-env
+    SUPERVISOR_URL: http://supervisor:8080
+    PHILOSOPHERS: "platon,descartes,kant,spinoza,aristote"
+    JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
 
 services:
   supervisor:

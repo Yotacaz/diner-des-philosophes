@@ -3,7 +3,8 @@ package fr.jee.philosopher_service.Philosophe;
 import fr.jee.philosopher_service.client.SupervisorClient;
 import fr.jee.philosopher_service.client.SupervisorClient.TakeBothForksRequest;
 import fr.jee.philosopher_service.philosophe.PhilosopherLoopService;
-
+import fr.jee.philosopher_service.philosophe.PhilosopherStateEvent;
+import fr.jee.philosopher_service.philosophe.PhilosopherStateProducer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +17,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,11 +30,16 @@ class PhilosopherLoopServiceTest {
     @Mock
     private SupervisorClient supervisorClient;
 
+    @Mock
+    private PhilosopherStateProducer stateProducer;
+
     private PhilosopherLoopService service;
 
     @BeforeEach
     void setUp() {
-        service = new PhilosopherLoopService(supervisorClient, 1, 1, 2);
+        lenient().when(stateProducer.publish(any(PhilosopherStateEvent.class)))
+                .thenReturn(CompletableFuture.completedFuture(null));
+        service = new PhilosopherLoopService(supervisorClient, stateProducer, 1, 1, 2);
     }
 
     @Test
@@ -47,6 +54,7 @@ class PhilosopherLoopServiceTest {
         verify(supervisorClient, times(1)).takeBoth(expectedRequest);
         verify(supervisorClient, times(1)).release(1, 1);
         verify(supervisorClient, times(1)).release(2, 1);
+        verify(stateProducer, times(4)).publish(any(PhilosopherStateEvent.class));
     }
 
     @Test
@@ -71,12 +79,12 @@ class PhilosopherLoopServiceTest {
 
     @Test
     void shouldAssignAdjacentForksFromPhilosopherIdByDefault() {
-        PhilosopherLoopService defaultAssignment =
-                new PhilosopherLoopService(supervisorClient, 4, -1, -1, 5);
+        PhilosopherLoopService customAssignment =
+                new PhilosopherLoopService(supervisorClient, stateProducer, 4, 4, 0);
         when(supervisorClient.takeBoth(new TakeBothForksRequest(4, 4, 0)))
                 .thenThrow(HttpClientErrorException.Conflict.class);
 
-        assertDoesNotThrow(defaultAssignment::runCycle);
+        assertDoesNotThrow(customAssignment::runCycle);
 
         verify(supervisorClient).takeBoth(new TakeBothForksRequest(4, 4, 0));
     }
